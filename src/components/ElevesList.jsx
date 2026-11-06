@@ -14,8 +14,9 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
 
   const sortEleves = (list) => {
     return [...list].sort((a, b) => {
-      const dayA = JOURS_ORDER.indexOf(a.jour || '')
-      const dayB = JOURS_ORDER.indexOf(b.jour || '')
+      const rang = e => (e.volant ? JOURS_ORDER.length : JOURS_ORDER.indexOf(e.jour || ''))
+      const dayA = rang(a)
+      const dayB = rang(b)
       
       if (dayA !== dayB) {
         return dayA - dayB
@@ -66,7 +67,9 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
                 onClick={() => onSelectEleve(eleve)}
               >
                 <h3>{eleve.prenom} {eleve.nom}</h3>
-                <p className="schedule">{eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}</p>
+                <p className="schedule">
+                  {eleve.volant ? 'Élève volant' : <>{eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}</>}
+                </p>
                 {eleve.instruments && eleve.instruments.length > 0 && (
                   <p className="instruments">{eleve.instruments.join(', ')}</p>
                 )}

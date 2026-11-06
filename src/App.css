@@ -983,3 +983,6 @@ button:active {
   color: #888;
   line-height: 1.5;
 }
+
+.volant-case { margin-bottom: 14px; }
+.plan-note b { color: #ccc; font-weight: 600; }

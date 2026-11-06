@@ -11,6 +11,7 @@ export default function FormAddEleve({ onAdd, onCancel }) {
     telephone: '',
     niveau: '',
     lieu: 'ext',
+    volant: false,
     jour: '',
     heure: '',
     instruments: []
@@ -36,8 +37,8 @@ export default function FormAddEleve({ onAdd, onCancel }) {
       alert('Veuillez remplir au moins le nom et le prenom')
       return
     }
-    onAdd(formData)
-    setFormData({ nom: '', prenom: '', email: '', telephone: '', niveau: '', lieu: 'ext', jour: '', heure: '', instruments: [] })
+    onAdd(formData.volant ? { ...formData, jour: '', heure: '' } : formData)
+    setFormData({ nom: '', prenom: '', email: '', telephone: '', niveau: '', lieu: 'ext', volant: false, jour: '', heure: '', instruments: [] })
   }
 
   return (
@@ -99,28 +100,39 @@ export default function FormAddEleve({ onAdd, onCancel }) {
           />
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
-            <label>Jour</label>
-            <select name="jour" value={formData.jour} onChange={handleChange}>
-              <option value="">-</option>
-              {JOURS.map(j => (
-                <option key={j} value={j}>{j}</option>
-              ))}
-            </select>
-          </div>
+        <label className="checkbox-label volant-case">
+          <input
+            type="checkbox"
+            checked={formData.volant}
+            onChange={e => setFormData(prev => ({ ...prev, volant: e.target.checked }))}
+          />
+          Élève volant (pas de créneau fixe)
+        </label>
 
-          <div className="form-group">
-            <label>Heure</label>
-            <input
-              type="text"
-              name="heure"
-              value={formData.heure}
-              onChange={handleChange}
-              placeholder="09h00"
-            />
+        {!formData.volant && (
+          <div className="form-row">
+            <div className="form-group">
+              <label>Jour</label>
+              <select name="jour" value={formData.jour} onChange={handleChange}>
+                <option value="">-</option>
+                {JOURS.map(j => (
+                  <option key={j} value={j}>{j}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Heure</label>
+              <input
+                type="text"
+                name="heure"
+                value={formData.heure}
+                onChange={handleChange}
+                placeholder="09h00"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="form-group">
           <label>Lieu du cours</label>

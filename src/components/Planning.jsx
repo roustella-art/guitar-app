@@ -15,13 +15,14 @@ function hhmm(t) {
 }
 
 export default function Planning({ eleves, onSelectEleve }) {
-  const { jours, sansCreneau } = useMemo(() => {
+  const { jours, sansCreneau, volants } = useMemo(() => {
     const actifs = eleves.filter(e => !e.archive)
-    const sans = actifs.filter(e => !e.jour || mins(e.heure) === null)
+    const volants = actifs.filter(e => e.volant)
+    const sans = actifs.filter(e => !e.volant && (!e.jour || mins(e.heure) === null))
     const jours = []
 
     for (const jour of JOURS) {
-      const duJour = actifs.filter(e => e.jour === jour && mins(e.heure) !== null)
+      const duJour = actifs.filter(e => !e.volant && e.jour === jour && mins(e.heure) !== null)
       if (!duJour.length) continue
 
       const parHeure = new Map()
@@ -43,7 +44,7 @@ export default function Planning({ eleves, onSelectEleve }) {
       })
       jours.push({ jour, slots })
     }
-    return { jours, sansCreneau: sans }
+    return { jours, sansCreneau: sans, volants }
   }, [eleves])
 
   const span = FIN - DEBUT
@@ -123,9 +124,15 @@ export default function Planning({ eleves, onSelectEleve }) {
         </div>
       </div>
 
+      {volants.length > 0 && (
+        <p className="plan-note">
+          <b>Élèves volants</b> (pas de créneau fixe) : {volants.map(e => `${e.prenom} ${e.nom}`.trim()).join(', ')}
+        </p>
+      )}
+
       {sansCreneau.length > 0 && (
         <p className="plan-note">
-          Sans jour ou heure : {sansCreneau.map(e => `${e.prenom} ${e.nom}`.trim()).join(', ')}
+          <b>Jour ou heure manquant</b> : {sansCreneau.map(e => `${e.prenom} ${e.nom}`.trim()).join(', ')}
         </p>
       )}
     </div>

@@ -53,7 +53,7 @@ export default function EleveDetail({ eleve, onAddSeance, onBack, onDelete, onUp
           <div className="eleve-info">
             <div className="info-group">
               <label>Jour/Heure</label>
-              <p>{eleve.jour || '-'} {eleve.heure ? `${eleve.heure}` : ''}</p>
+              <p>{eleve.volant ? 'Volant (pas de créneau fixe)' : <>{eleve.jour || '-'} {eleve.heure ? `${eleve.heure}` : ''}</>}</p>
             </div>
             <div className="info-group">
               <label>Email</label>
