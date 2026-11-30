@@ -986,3 +986,9 @@ button:active {
 
 .volant-case { margin-bottom: 14px; }
 .plan-note b { color: #ccc; font-weight: 600; }
+
+/* Liste du jour */
+.eleve-card { scroll-margin-top: 12px; }
+.eleve-card.aujourdhui { border-left: 3px solid #4caf50; }
+.eleve-card.aujourdhui .schedule { color: #4caf50; }
+.eleve-card.prochain { background: #111a11; border-color: #4caf50; }

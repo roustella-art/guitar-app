@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import { plusRecenteDabord } from '../utils/dates'
+import { eleveDuMoment } from '../utils/aujourdhui'
 
 const JOURS_ORDER = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 
@@ -29,6 +30,33 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
   }
 
   const sortedEleves = sortEleves(visibles)
+
+  // La liste se place sur l'élève du moment à l'ouverture, et quand l'app revient
+  // au premier plan après une longue absence.
+  const { jour: jourActuel, cible } = eleveDuMoment(actifs, new Date())
+  const cibleId = voirArchives ? null : cible?.id
+  const [relance, setRelance] = useState(0)
+  const [dejaPlace, setDejaPlace] = useState(false)
+
+  useEffect(() => {
+    if (!cibleId || dejaPlace) return
+    setDejaPlace(true)
+    document.querySelector(`[data-eleve-id="${cibleId}"]`)?.scrollIntoView({ block: 'start' })
+  }, [cibleId, dejaPlace, relance])
+
+  useEffect(() => {
+    let masqueDepuis = null
+    const auRetour = () => {
+      if (document.hidden) { masqueDepuis = Date.now(); return }
+      if (masqueDepuis && Date.now() - masqueDepuis > 10 * 60 * 1000) {
+        setDejaPlace(false)
+        setRelance(n => n + 1)
+      }
+      masqueDepuis = null
+    }
+    document.addEventListener('visibilitychange', auRetour)
+    return () => document.removeEventListener('visibilitychange', auRetour)
+  }, [])
 
   return (
     <div className="list-container">
@@ -60,15 +88,18 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
           )}
 
           <div className="eleves-grid">
-            {sortedEleves.map(eleve => (
+            {sortedEleves.map(eleve => {
+              const aujourdhui = !voirArchives && !eleve.volant && eleve.jour === jourActuel
+              return (
               <div
                 key={eleve.id}
-                className="eleve-card"
+                data-eleve-id={eleve.id}
+                className={`eleve-card${aujourdhui ? ' aujourdhui' : ''}${eleve.id === cibleId ? ' prochain' : ''}`}
                 onClick={() => onSelectEleve(eleve)}
               >
                 <h3>{eleve.prenom} {eleve.nom}</h3>
                 <p className="schedule">
-                  {eleve.volant ? 'Élève volant' : <>{eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}</>}
+                  {eleve.volant ? 'Élève volant' : <>{aujourdhui ? "Aujourd'hui" : eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}</>}
                 </p>
                 {eleve.instruments && eleve.instruments.length > 0 && (
                   <p className="instruments">{eleve.instruments.join(', ')}</p>
@@ -81,7 +112,8 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
                   </p>
                 )}
               </div>
-            ))}
+              )
+            })}
           </div>
 
           <div className="data-actions">
