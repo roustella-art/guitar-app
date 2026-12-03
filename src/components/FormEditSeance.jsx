@@ -4,6 +4,7 @@ import { versInput, versFr, aujourdhuiInput } from '../utils/dates'
 export default function FormEditSeance({ seance, onSave, onCancel }) {
   const [formData, setFormData] = useState({
     date: versInput(seance.date) || aujourdhuiInput(),
+    annule: !!seance.annule,
     travail: seance.travail || '',
     devoirs: seance.devoirs || '',
     notes: seance.notes || ''
@@ -34,6 +35,16 @@ export default function FormEditSeance({ seance, onSave, onCancel }) {
           />
         </div>
 
+        <label className="checkbox-label annule-case">
+          <input
+            type="checkbox"
+            checked={!!formData.annule}
+            onChange={e => setFormData(prev => ({ ...prev, annule: e.target.checked }))}
+          />
+          Cours annulé
+        </label>
+
+        {!formData.annule && (<>
         <div className="form-group">
           <label>Travail fait</label>
           <textarea
@@ -53,6 +64,8 @@ export default function FormEditSeance({ seance, onSave, onCancel }) {
             rows="2"
           />
         </div>
+
+        </>)}
 
         <div className="form-group">
           <label>Notes</label>

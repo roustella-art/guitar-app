@@ -16,7 +16,7 @@ export default function FormSeance({ onAdd, onCancel, eleve }) {
   })
   const [copied, setCopied] = useState(false)
 
-  const hasDraft = formData.travail || formData.devoirs || formData.notes
+  const hasDraft = formData.annule || formData.travail || formData.devoirs || formData.notes
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -29,11 +29,12 @@ export default function FormSeance({ onAdd, onCancel, eleve }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!formData.travail.trim() && !formData.devoirs.trim()) {
+    if (!formData.annule && !formData.travail.trim() && !formData.devoirs.trim()) {
       alert('Remplis au moins le travail ou les devoirs')
       return
     }
-    onAdd({ ...formData, date: versFr(formData.date) || undefined })
+    const seance = formData.annule ? { ...formData, travail: '', devoirs: '' } : formData
+    onAdd({ ...seance, date: versFr(formData.date) || undefined })
     localStorage.removeItem(draftKey)
     setFormData({ date: aujourdhuiInput(), travail: '', devoirs: '', notes: '' })
   }
@@ -96,6 +97,20 @@ export default function FormSeance({ onAdd, onCancel, eleve }) {
           />
         </div>
 
+        <label className="checkbox-label annule-case">
+          <input
+            type="checkbox"
+            checked={!!formData.annule}
+            onChange={e => setFormData(prev => {
+              const next = { ...prev, annule: e.target.checked }
+              localStorage.setItem(draftKey, JSON.stringify(next))
+              return next
+            })}
+          />
+          Cours annulé
+        </label>
+
+        {!formData.annule && (<>
         <div className="form-group">
           <label>Travail fait</label>
           <textarea
@@ -136,13 +151,15 @@ export default function FormSeance({ onAdd, onCancel, eleve }) {
           </div>
         </div>
 
+        </>)}
+
         <div className="form-group">
           <label>Notes</label>
           <textarea
             name="notes"
             value={formData.notes}
             onChange={handleChange}
-            placeholder="Observations, points positifs, a retravailler..."
+            placeholder={formData.annule ? "Motif (facultatif)" : "Observations, points positifs, a retravailler..."}
             rows="2"
           />
         </div>

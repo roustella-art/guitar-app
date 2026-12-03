@@ -989,6 +989,13 @@ button:active {
 
 /* Liste du jour */
 .eleve-card { scroll-margin-top: 12px; }
-.eleve-card.aujourdhui { border-left: 3px solid #4caf50; }
-.eleve-card.aujourdhui .schedule { color: #4caf50; }
-.eleve-card.prochain { background: #111a11; border-color: #4caf50; }
+.eleve-card.a-noter { border-left: 4px solid #e5534b; }
+.eleve-card.a-noter .schedule { color: #ff7b72; }
+.eleve-card.fait { border-left: 4px solid #4caf50; }
+.eleve-card.fait .schedule { color: #4caf50; }
+.eleve-card.annule { border-left: 4px solid #777; }
+.eleve-card.annule .schedule { color: #999; }
+.eleve-card.prochain { background: #1c1c1c; border-top-color: #aaa; border-right-color: #aaa; border-bottom-color: #aaa; }
+
+.annule-case { margin-bottom: 14px; }
+.mention-annule { color: #999; font-style: italic; }

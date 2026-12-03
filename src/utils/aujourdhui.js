@@ -20,3 +20,16 @@ export function eleveDuMoment(eleves, maintenant = new Date()) {
   const cible = duJour.find(e => minutes(e.heure) + DUREE_COURS > t) ?? duJour[duJour.length - 1] ?? null
   return { jour, cible }
 }
+
+// État du cours d'aujourd'hui : 'a-noter', 'fait', 'annule', ou null si rien n'est attendu.
+export function etatDuJour(eleve, eleves, maintenant = new Date()) {
+  if (eleve.archive || eleve.volant || eleve.jour !== JOURS[maintenant.getDay()]) return null
+  const date = maintenant.toLocaleDateString('fr-FR')
+  const duJour = e => (e.seances || []).filter(s => s.date === date)
+  const miennes = duJour(eleve)
+  if (miennes.length) return miennes.every(s => s.annule) ? 'annule' : 'fait'
+  // Créneau partagé en alternance : si l'autre est noté, rien n'est attendu ici.
+  const partenaireNote = eleves.some(e => e.id !== eleve.id && !e.archive
+    && e.jour === eleve.jour && e.heure && e.heure === eleve.heure && duJour(e).length > 0)
+  return partenaireNote ? null : 'a-noter'
+}

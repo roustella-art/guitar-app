@@ -10,7 +10,7 @@ export default function EleveDetail({ eleve, onAddSeance, onBack, onDelete, onUp
       const saved = localStorage.getItem(`draft_seance_${eleve.id}`)
       if (saved) {
         const draft = JSON.parse(saved)
-        return !!(draft.travail || draft.devoirs || draft.notes)
+        return !!(draft.annule || draft.travail || draft.devoirs || draft.notes)
       }
     } catch {}
     return false
@@ -138,6 +138,7 @@ export default function EleveDetail({ eleve, onAddSeance, onBack, onDelete, onUp
                       </div>
                     </div>
                     <div className="seance-content">
+                      {seance.annule && <div className="mention-annule">Cours annulé</div>}
                       {seance.travail && (
                         <div><strong>travail</strong> {seance.travail}</div>
                       )}

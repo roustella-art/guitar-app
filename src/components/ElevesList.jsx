@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
 import { plusRecenteDabord } from '../utils/dates'
-import { eleveDuMoment } from '../utils/aujourdhui'
+import { eleveDuMoment, etatDuJour } from '../utils/aujourdhui'
 
 const JOURS_ORDER = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 
@@ -90,25 +90,27 @@ export default function ElevesList({ eleves, onSelectEleve, onAddNew, onExport, 
           <div className="eleves-grid">
             {sortedEleves.map(eleve => {
               const aujourdhui = !voirArchives && !eleve.volant && eleve.jour === jourActuel
+              const etat = voirArchives ? null : etatDuJour(eleve, eleves)
+              const donnees = (eleve.seances || []).filter(s => !s.annule)
               return (
               <div
                 key={eleve.id}
                 data-eleve-id={eleve.id}
-                className={`eleve-card${aujourdhui ? ' aujourdhui' : ''}${eleve.id === cibleId ? ' prochain' : ''}`}
+                className={`eleve-card${etat ? ` ${etat}` : ''}${eleve.id === cibleId ? ' prochain' : ''}`}
                 onClick={() => onSelectEleve(eleve)}
               >
                 <h3>{eleve.prenom} {eleve.nom}</h3>
                 <p className="schedule">
-                  {eleve.volant ? 'Élève volant' : <>{aujourdhui ? "Aujourd'hui" : eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}</>}
+                  {eleve.volant ? 'Élève volant' : <>{aujourdhui ? "Aujourd'hui" : eleve.jour} {eleve.heure ? `| ${eleve.heure}` : ''}{etat === 'fait' ? ' ✓ noté' : etat === 'annule' ? ' · Annulé' : ''}</>}
                 </p>
                 {eleve.instruments && eleve.instruments.length > 0 && (
                   <p className="instruments">{eleve.instruments.join(', ')}</p>
                 )}
                 <p className="level">{eleve.niveau}</p>
-                <p className="seances">{eleve.seances?.length || 0} seance{eleve.seances?.length !== 1 ? 's' : ''}</p>
-                {eleve.seances?.length > 0 && (
+                <p className="seances">{donnees.length} seance{donnees.length !== 1 ? 's' : ''}</p>
+                {donnees.length > 0 && (
                   <p className="last-session">
-                    derniere: {[...eleve.seances].sort(plusRecenteDabord)[0].date}
+                    derniere: {[...donnees].sort(plusRecenteDabord)[0].date}
                   </p>
                 )}
               </div>

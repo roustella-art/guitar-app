@@ -95,6 +95,7 @@ export default function Journal({ eleves, onSelectEleve }) {
                     {eleve.heure && <span className="journal-heure">{eleve.heure}</span>}
                   </div>
 
+                  {seance.annule && <p className="journal-champ mention-annule">Cours annulé</p>}
                   {seance.travail && (
                     <p className="journal-champ">
                       <span className="journal-label">Travail</span>
