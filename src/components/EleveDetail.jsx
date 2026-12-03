@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useLayoutEffect } from 'react'
 import FormSeance from './FormSeance'
 import FormEditSeance from './FormEditSeance'
 import FormEditEleve from './FormEditEleve'
@@ -17,6 +17,9 @@ export default function EleveDetail({ eleve, onAddSeance, onBack, onDelete, onUp
   })
   const [showEditForm, setShowEditForm] = useState(false)
   const [editingSeanceId, setEditingSeanceId] = useState(null)
+
+  // La liste est souvent défilée loin : la fiche s'ouvre toujours en haut.
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [eleve.id])
 
   const handleDelete = () => {
     if (confirm(`Supprimer ${eleve.prenom} ${eleve.nom}?`)) {
